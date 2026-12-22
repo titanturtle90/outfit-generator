@@ -100,6 +100,10 @@ const Cloud = (function () {
       db.useEmulator('127.0.0.1', 8080);
     }
 
+    // The default on-device cache is 40 MB, which a closet of full-size photos
+    // can outgrow; past that they would be downloaded again on every visit.
+    try { db.settings({ cacheSizeBytes: 250 * 1024 * 1024, merge: true }); } catch (e) {}
+
     // Offline persistence keeps the app working on a train and makes reads
     // instant. It fails harmlessly when several tabs are open.
     const persistence = db.enablePersistence({ synchronizeTabs: true })

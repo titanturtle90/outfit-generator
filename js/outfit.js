@@ -336,6 +336,43 @@ const Outfit = (function () {
     return generateWeek({ dates: [date], items, outfits, settings, exclude });
   }
 
+  /**
+   * Every piece that could stand in for one part of an outfit, best match
+   * first, with the other two parts held fixed. Pieces another day this week is
+   * already using go last, tagged with that date, rather than being hidden.
+   */
+  function rankSwaps({ category, outfit, items, outfits, settings, weekOutfits }) {
+    const field = category + 'Id';
+    const find = id => items.find(i => i.id === id) || null;
+    const fixed = { shirt: find(outfit.shirtId), pants: find(outfit.pantsId), shoes: find(outfit.shoesId) };
+    const ctx = {
+      stats: buildStats(items.filter(i => i.inRotation !== false)),
+      todayKey: toKey(new Date()),
+      settings,
+      pairings: pairingIndex(outfits)
+    };
+    const usedOn = new Map();
+    if (category !== 'shoes') {
+      for (const o of weekOutfits) if (o && o.date !== outfit.date) usedOn.set(o[field], o.date);
+    }
+
+    return items
+      .filter(i => i.category === category && (i.inRotation !== false || i.id === outfit[field]))
+      .map(item => {
+        const parts = Object.assign({}, fixed, { [category]: item });
+        const scored = parts.shirt && parts.pants
+          ? scoreCandidate(parts.shirt, parts.pants, parts.shoes, ctx) : null;
+        return {
+          item,
+          usedOn: usedOn.get(item.id) || null,
+          score: scored ? scored.score : 0,
+          colorScore: scored ? scored.colorScore : null,
+          varietyScore: scored ? scored.varietyScore : null
+        };
+      })
+      .sort((a, b) => (a.usedOn ? 1 : 0) - (b.usedOn ? 1 : 0) || b.score - a.score);
+  }
+
   /** How many items in `list` are already spoken for by `exclude`. */
   function countExcluded(list, exclude) {
     return list.reduce((n, i) => n + (exclude.has(i.id) ? 1 : 0), 0);
@@ -364,7 +401,7 @@ const Outfit = (function () {
 
   return {
     DAY_NAMES, toKey, fromKey, weekStart, workDatesFor, daysBetween,
-    generateWeek, regenerateDay, colorScoreFor, itemVariety, buildStats,
+    generateWeek, regenerateDay, rankSwaps, colorScoreFor, itemVariety, buildStats,
     COLOR_WEIGHT
   };
 })();

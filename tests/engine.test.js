@@ -223,6 +223,30 @@ t('an item worn yesterday is heavily discounted',
     stats.shirt, '2026-03-01', settings).score,
   atMost(40));
 
+/* ---------------------------- swapping one piece ---------------------------- */
+section('swap candidates');
+{
+  const mk = (id, category, color, extra) => Object.assign(
+    { id, name: id, category, color, inRotation: true, wearCount: 0, lastWorn: null }, extra);
+  const items = [
+    mk('white', 'shirt', '#ffffff'), mk('blue', 'shirt', '#a8c4e0'), mk('taken', 'shirt', '#ffffff'),
+    mk('benched', 'shirt', '#ffffff', { inRotation: false }), mk('navy', 'pants', '#1b2a4a'),
+    mk('khaki', 'pants', '#c8b394'), mk('brown', 'shoes', '#6b4a2f'), mk('black', 'shoes', '#111111')
+  ];
+  const outfit = { date: '2026-03-02', shirtId: 'white', pantsId: 'navy', shoesId: 'brown' };
+  const weekOutfits = [outfit, { date: '2026-03-03', shirtId: 'taken', pantsId: 'khaki', shoesId: 'black' }];
+  const rank = category => Outfit.rankSwaps({ category, outfit, items, outfits: [], settings, weekOutfits });
+  const shirts = rank('shirt');
+  t('offers every shirt in rotation', shirts.length, is(3));
+  t('leaves benched shirts out', shirts.some(s => s.item.id === 'benched'), is(false));
+  t('a shirt planned for another day comes last', shirts[2].item.id, is('taken'));
+  t('and says which day has it', shirts[2].usedOn, is('2026-03-03'));
+  t('best match first', shirts[0].score >= shirts[1].score, is(true));
+  t('shoes repeat freely across days', rank('shoes').every(s => s.usedOn === null), is(true));
+  t('works when the outfit has no shoes', Outfit.rankSwaps({ category: 'pants', outfit: Object.assign({}, outfit, { shoesId: null }),
+    items, outfits: [], settings, weekOutfits }).length, is(2));
+}
+
 /* ---------------------------- result ---------------------------- */
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

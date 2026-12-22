@@ -2,209 +2,33 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Workweek Outfit Generator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Workweek</title>
+<meta name="theme-color" content="#0b0b0c">
+<meta name="color-scheme" content="dark">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css">
+<link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <h1>Workweek</h1>
-  </div>
-  <nav class="tabs" id="tabs">
-    <button class="tab is-active" data-view="week">This Week</button>
-    <button class="tab" data-view="closet">Closet</button>
-    <button class="tab" data-view="history">History</button>
-    <button class="tab" data-view="settings">Settings</button>
-  </nav>
-</header>
-
 <main>
-  <!-- ============================ WEEK ============================ -->
-  <section id="view-week" class="view is-active">
-    <div class="view-head">
-      <div class="week-nav">
-        <div class="week-pager">
-          <button class="btn" id="week-prev" title="Previous week" aria-label="Previous week">&#8592;</button>
-          <div class="week-label">
-            <strong id="week-title">This week</strong>
-            <span class="muted" id="week-range"></span>
-          </div>
-          <button class="btn" id="week-next" title="Next week" aria-label="Next week">&#8594;</button>
-        </div>
-        <button class="btn week-today-btn" id="week-today">Today</button>
-      </div>
-    </div>
-
-    <div id="week-empty" class="empty hidden">
-      <h2>Your closet needs a few more pieces</h2>
-      <p id="week-empty-msg" class="muted"></p>
-      <button class="btn btn-primary" data-goto="closet">Add clothes</button>
-    </div>
-
-    <div class="day-grid" id="day-grid"></div>
-
-    <div class="week-footer">
-      <button class="btn" id="regenerate">Regenerate week</button>
-    </div>
-  </section>
-
-  <!-- ============================ CLOSET ============================ -->
-  <section id="view-closet" class="view">
-    <div class="view-head">
-      <h2>Closet</h2>
-      <div class="closet-head-actions">
-        <div class="closet-filters">
-          <button class="chip is-active" data-filter="all">All</button>
-          <button class="chip" data-filter="shirt">Shirts</button>
-          <button class="chip" data-filter="pants">Pants</button>
-          <button class="chip" data-filter="shoes">Shoes</button>
-        </div>
-        <button class="btn btn-primary" id="add-toggle" aria-expanded="false" aria-controls="add-form">
-          Add clothes
-        </button>
-      </div>
-    </div>
-
-    <div class="style-filters hidden" id="style-filters"></div>
-
-    <form id="add-form" class="card add-card">
-      <div class="drop-zone" id="drop-zone" tabindex="0">
-        <input type="file" id="file-input" accept="image/*" multiple hidden>
-        <img id="preview" alt="" class="hidden">
-        <div class="drop-hint" id="drop-hint">
-          <strong>Drop a photo</strong>
-          <span class="muted">or click to browse &middot; multiple files ok</span>
-        </div>
-      </div>
-
-      <div class="add-fields">
-        <p class="edit-title hidden" id="edit-title"></p>
-
-        <div class="field-row">
-          <label class="field">
-            <span>Category</span>
-            <select id="item-category">
-              <option value="shirt">Shirt</option>
-              <option value="pants">Pants</option>
-              <option value="shoes">Shoes</option>
-            </select>
-          </label>
-
-          <label class="field">
-            <span>Style</span>
-            <select id="item-style"></select>
-          </label>
-        </div>
-
-        <label class="field">
-          <span>Brand <em class="muted">optional</em></span>
-          <input type="text" id="item-brand" placeholder="e.g. Uniqlo" autocomplete="off">
-        </label>
-
-        <label class="field">
-          <span>Color <em class="muted">— read from the photo; type over it if it's wrong</em></span>
-          <div class="color-row">
-            <span class="color-chip" id="color-chip"></span>
-            <input type="text" id="item-color" list="color-list" placeholder="navy"
-                   autocomplete="off" autocapitalize="none" spellcheck="false" required>
-          </div>
-          <datalist id="color-list"></datalist>
-          <div class="swatch-suggestions" id="swatch-suggestions"></div>
-          <span class="color-note muted" id="color-note"></span>
-        </label>
-
-        <p class="name-preview" id="name-preview"></p>
-
-        <label class="check">
-          <input type="checkbox" id="item-rotation" checked>
-          <span>In rotation <em class="muted">— uncheck to bench it: kept in your
-            closet, left out of outfits</em></span>
-        </label>
-
-        <div class="add-actions">
-          <button type="button" class="btn btn-danger hidden" id="delete-item">Delete</button>
-          <button type="button" class="btn btn-ghost hidden" id="cancel-edit">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="save-item">Add to closet</button>
-        </div>
-      </div>
-    </form>
-
-    <div id="closet-queue" class="queue hidden"></div>
-    <div id="closet-grid" class="closet-grid"></div>
-    <p id="closet-empty" class="empty hidden"><span class="muted">Nothing here yet.</span></p>
-  </section>
-
-  <!-- ============================ HISTORY ============================ -->
-  <section id="view-history" class="view">
-    <div class="view-head"><h2>History</h2></div>
-    <div class="stats" id="wear-stats"></div>
-    <div id="history-list" class="history-list"></div>
-  </section>
-
-  <!-- ============================ SETTINGS ============================ -->
-  <section id="view-settings" class="view">
-    <div class="view-head"><h2>Settings</h2></div>
-
-    <div class="card settings-card" id="sync-card" data-state="unconfigured">
-      <h3>Sync across devices</h3>
-      <p class="muted" id="sync-detail"></p>
-      <div class="row sync-row">
-        <button class="btn btn-primary" id="sync-signin">Sign in with Google</button>
-        <button class="btn" id="sync-signout">Sign out</button>
-        <span class="sync-status" id="sync-status"></span>
-      </div>
-    </div>
-
-    <div class="card settings-card">
-      <h3>Work days</h3>
-      <p class="muted">Which days get an outfit generated.</p>
-      <div class="day-toggles" id="day-toggles"></div>
-    </div>
-
-    <div class="card settings-card">
-      <h3>Rotation</h3>
-      <label class="field">
-        <span>Minimum days before repeating an item <em class="muted">soft rule &mdash; relaxed automatically if your closet is small</em></span>
-        <input type="number" id="min-gap" min="0" max="90" step="1">
-      </label>
-      <label class="field">
-        <span>Avoid repeating the same shirt + pants pairing for <em class="muted">days</em></span>
-        <input type="number" id="pair-gap" min="0" max="365" step="1">
-      </label>
-    </div>
-
-    <div class="card settings-card">
-      <h3>Backup</h3>
-      <p class="muted">Everything lives in this browser. Export to move your closet to another device.</p>
-      <div class="row">
-        <button class="btn" id="export-btn">Export closet &amp; history</button>
-        <button class="btn" id="import-btn">Import backup</button>
-        <input type="file" id="import-input" accept=".json,application/json" hidden>
-      </div>
-    </div>
-
-    <div class="card settings-card danger">
-      <h3>Danger zone</h3>
-      <div class="row">
-        <button class="btn btn-danger" id="clear-history">Clear wear history</button>
-        <button class="btn btn-danger" id="clear-all">Delete everything</button>
-      </div>
-    </div>
-  </section>
+  <section id="week" aria-label="Week"></section>
+  <section id="closet" aria-label="Closet" hidden></section>
+  <section id="history" aria-label="History" hidden></section>
+  <section id="settings" aria-label="Settings" hidden></section>
 </main>
+<nav id="tabs" aria-label="Main"></nav>
+<div id="toast" role="status"></div>
 
-<div id="toast" class="toast"></div>
-
-<script src="js/firebase-config.js"></script>
-<script src="js/color.js"></script>
-<script src="js/db.js"></script>
-<script src="js/cloud.js"></script>
-<script src="js/store.js"></script>
-<script src="js/outfit.js"></script>
-<script src="js/app.js"></script>
+<script src="js/firebase-config.js?v=2"></script>
+<script src="js/color.js?v=2"></script>
+<script src="js/db.js?v=2"></script>
+<script src="js/cloud.js?v=2"></script>
+<script src="js/store.js?v=2"></script>
+<script src="js/outfit.js?v=2"></script>
+<script src="js/cutout.js?v=2"></script>
+<script type="module" src="js/ui/main.js"></script>
 </body>
 </html>

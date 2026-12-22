@@ -4,12 +4,13 @@ Generates your Monday–Thursday work outfits from photos of your own clothes,
 balancing two things you can't easily do by eye: **colors that actually work
 together**, and **wearing your whole closet** instead of the same four favourites.
 
-Everything runs in the browser. No account, no server, no photos leaving your
-machine.
+Everything runs in the browser, including cutting the clothes out of their
+backgrounds. Photos never leave your device unless you turn on sync, and then
+they go only to your own Firebase project.
 
-![the week view](docs/week.png)
+![on a phone](docs/phone.jpg)
 
-![the closet](docs/closet.png)
+![on a desktop](docs/desktop.jpg)
 
 ## Running it
 
@@ -29,41 +30,36 @@ To put it online, push this repo and turn on **GitHub Pages** (Settings → Page
 
 ## Using it
 
-1. **Closet** — **Add clothes** opens the entry panel; dragging photos anywhere
-   over the closet opens it too. Drop several at once and they queue up, one
-   after another, and the panel closes itself when the last one is saved. Each
-   item gets a category, a style, an optional brand, and a color — **there is no
-   name field**; the name is written from those as brand, then type, then color,
-   so "Uniqlo Polo Navy".
+1. **Closet**: tap **Add clothes** and pick one or many photos; they queue up
+   one after another. Each piece is cut out of its background, and its color is
+   read from what is left. There is no name field: the name is written from the
+   brand, style and color, so "Uniqlo Polo Navy".
 
-   The color is a text box, not a picker. It is filled in from the photo and you
-   type over it when that is wrong: names ("navy", "khaki"), the words people
-   actually use for them ("maroon", "off-white", "racing green"), a light/dark
-   modifier ("dark olive"), or a raw hex. A swatch shows what the word resolved
-   to, and a word the app cannot place is refused rather than guessed at. The
-   four swatches next to the picker are the other colors it found, in case it
-   grabbed your wall instead of your shirt. **Style** (polo, button-down,
-   chinos, boots…) and **brand** are optional; the style list follows the
-   category, so shirts offer shirt styles and shoes offer shoe styles. Pick a
-   category filter and chips appear for the styles you actually own, so you can
-   pull up just the polos.
+   The color is a text box. Type over it when it is wrong: names ("navy"), the
+   words people use for them ("maroon", "off-white"), a modifier ("dark olive")
+   or a raw hex. A word the app cannot place is refused rather than guessed at.
 
-   Editing an item is where benching and deleting live: tap the pencil on a
-   card. Unchecking **In rotation** benches it — kept in the closet, left out
-   of outfits — which is what you want for laundry, seasonal pieces, or a shirt
-   you have gone off.
-2. **This Week** — four outfits, generated, each shown as its shirt, pants and
-   shoes side by side.
-   - **Shuffle** re-rolls one day, avoiding what the other days are using.
-   - **Lock** pins a day you like so regenerating leaves it alone.
-   - **Mark worn** logs it, which is what feeds the variety tracking. This is
-     the one habit the app needs from you — without it, it can't know what
-     you've actually worn.
-   - **Regenerate week**, at the bottom, re-rolls every day that isn't locked
-     or already worn.
-3. **History** — what you've worn, how much of your closet you've actually got
-   through, and which pieces are still sitting unworn.
-4. **Settings** — work days, rotation gaps, and backup.
+   Tap a piece to see it full screen. From there you can switch between the
+   cutout and the original photo, edit it, or **bench** it, which keeps it in the
+   closet but out of outfits.
+2. **Week**: one outfit at a time on a phone, the whole week on a desktop.
+   - **Swipe a shirt, pants or shoes sideways** to swap just that piece. The
+     best matches for the rest of the outfit are nearest, in both directions;
+     pieces another day is using come last and say so. Swapping pins the day.
+   - **Shuffle** re-rolls the day. **Pin** protects it from the week shuffle.
+   - **Wear this** logs it. This is the one habit the app needs from you: it is
+     what the variety tracking runs on.
+3. **History**: what you wore, and what is still waiting for a turn.
+4. **Settings**: sync, work days, rotation gaps, and backup.
+
+### Cutouts
+
+A small neural network (U-2-Net, 4.6 MB) runs on the device through ONNX Runtime
+and marks which pixels are the garment. Only that stencil is stored, next to the
+untouched photo, so any cutout can be switched off. It works best with the
+garment on a hanger against a plain wall. The hanger usually stays, and a gap
+between trouser legs or inside a collar can keep a bit of wall. The model
+downloads (about 8 MB compressed) the first time you add a photo.
 
 ## How outfits get picked
 
@@ -117,20 +113,21 @@ alternate evenly instead of the better-scoring one running three times.
 
 Out of the box the closet, the photos and the history live in this browser's
 IndexedDB — nothing is uploaded and each browser keeps a separate closet.
-Photos are downscaled to 700px on the way in. Turn on sync below and the same
+Photos are downscaled to 1400px on the way in. Turn on sync below and the same
 closet follows you across devices instead.
 
-**Settings → Export** writes a single JSON file with the images embedded. On a
+**Settings → Save a backup** writes a single JSON file with the images embedded. On a
 phone it opens the share sheet (AirDrop, Messages, a cloud drive); elsewhere it
-downloads. **Import** replaces what's there, photos and wear history included.
+downloads. **Restore a backup** replaces what's there, photos and wear history included.
 Useful as a backup whether or not sync is on.
 
 ## Syncing across devices
 
 Optional, off by default, and it needs a Firebase project of your own. Photos
 are stored in Firestore rather than Cloud Storage specifically so that the free
-Spark plan is enough — **no billing account or credit card required.** A 700px
-JPEG is 60–120KB against a 1 GiB allowance, so a large closet uses a few MB.
+Spark plan is enough — **no billing account or credit card required.** A 1400px
+JPEG is 150-560KB against a 1 GiB allowance, so a hundred pieces use well under
+100 MB.
 
 **In the [Firebase console](https://console.firebase.google.com):**
 
@@ -177,24 +174,30 @@ The two engine modules are pure and covered by a dependency-free suite:
 node tests/engine.test.js
 ```
 
-73 assertions over color naming and classification, the harmony and shoe rules,
+84 assertions over color naming and classification, the harmony and shoe rules,
 date handling, week generation, degenerate closets (empty, no shoes, fewer
-clothes than days), locking, single-day re-rolls, and a twelve-week rotation
+clothes than days), locking, single-day re-rolls,
+swap ranking, and a twelve-week rotation
 simulation that asserts wear counts stay within one of each other while the
 average color score holds above 85.
 
 ## Layout
 
 ```
-index.html            markup for all four views
-styles.css            styling, light and dark
+index.html            the page shell
+css/app.css           styling
+js/ui/main.js         startup and navigation
+js/ui/state.js        what the app knows and every rule for changing it
+js/ui/week.js         the stacked outfit and its swipeable rows
+js/ui/                closet, viewer, editor, history, settings, sync session
+js/cutout.js          background removal; cutout-worker.js runs the model
 js/color.js           color math, garment naming, extraction, harmony rules
-js/outfit.js          scoring and week generation  (no DOM, no storage)
+js/outfit.js          scoring, week generation, swap ranking (no DOM, no storage)
 js/db.js              local IndexedDB store
-js/cloud.js           Firestore store — same interface as db.js
+js/cloud.js           Firestore store, same interface as db.js
 js/store.js           picks between the two; the app only ever calls this
 js/firebase-config.js your Firebase project, or blank for local-only
-js/app.js             UI wiring
+vendor/cutout/        the model and its runtime, with licenses noted
 firestore.rules       security rules to paste into the Firebase console
 tests/engine.test.js
 ```

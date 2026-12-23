@@ -6,15 +6,16 @@
    piece sits in the middle with the best matches fanned out on both
    sides: whichever way you swipe, the next one is a good one.
    ============================================================= */
-import { $, h, icon, toast, ago } from './dom.js';
+import { $, h, icon, toast, ago } from './dom.js?v=3';
 import {
   state, CATEGORIES, byId, outfitFor, weekKeys, isWorn, changed,
   shiftWeek, goToUpcoming, shuffleDay, shuffleWeek, swapsFor, swapPiece, togglePin, markWorn, undoWorn
-} from './state.js';
-import { picture, isCut } from './photo.js';
-import { openViewer } from './viewer.js';
-import { pickPhotos } from './editor.js';
-import { cutoutBanner } from './batch.js';
+} from './state.js?v=3';
+import { picture, isCut } from './photo.js?v=3';
+import { openViewer } from './viewer.js?v=3';
+import { pickPhotos } from './editor.js?v=3';
+import { cutoutBanner } from './batch.js?v=3';
+import { misfiledBanner } from './check.js?v=3';
 
 const wide = matchMedia('(min-width: 900px)');
 const NOUN = { shirt: 'shirt', pants: 'pants', shoes: 'shoes' };
@@ -62,7 +63,7 @@ export function renderWeek() {
       toast('New week. Worn and pinned days stayed put.');
     } }, 'Shuffle the whole week'));
   }
-  $('.week-top', root).replaceChildren(head(keys, today), cutoutBanner({ once: true }) || '');
+  $('.week-top', root).replaceChildren(head(keys, today), misfiledBanner() || '', cutoutBanner({ once: true }) || '');
   if (days.children.length !== views.length) {
     days.replaceChildren(...views);
     views.forEach(v => v.settle());
@@ -81,7 +82,7 @@ function signature(key) {
   const o = outfitFor(key);
   if (!o) return 'none';
   return JSON.stringify([o.shirtId, o.pantsId, o.shoesId, o.status, !!o.locked,
-    state.items.map(i => [i.id, i.name, i.inRotation !== false, i.category, isCut(i), i.image && i.image.size,
+    state.items.map(i => [i.id, i.name, i.inRotation !== false, state.suspects.has(i.id), i.category, isCut(i), i.image && i.image.size,
       isCut(i) && i.cut.box]),
     weekKeys().map(k => { const w = outfitFor(k); return w && [w.shirtId, w.pantsId]; })]);
 }

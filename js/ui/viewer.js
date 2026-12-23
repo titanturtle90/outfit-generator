@@ -1,8 +1,8 @@
 /* viewer.js: one garment, as large as the screen allows. */
-import { h, icon, ago, plural } from './dom.js';
-import { byId, updatePhoto, saveItem } from './state.js';
-import { picture, isCut } from './photo.js';
-import { openEditor } from './editor.js';
+import { h, icon, ago, plural } from './dom.js?v=3';
+import { byId, updatePhoto, saveItem } from './state.js?v=3';
+import { picture, isCut } from './photo.js?v=3';
+import { openEditor } from './editor.js?v=3';
 
 export function openViewer(id, from) {
   const item = () => byId(id);

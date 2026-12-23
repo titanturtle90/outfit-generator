@@ -6,7 +6,7 @@
    background. With sync on, a save only "finishes" once the server
    has it, so waiting for that would freeze the app when offline.
    ============================================================= */
-import { toast } from './dom.js';
+import { toast, titleCase } from './dom.js?v=3';
 
 export const CATEGORIES = ['shirt', 'pants', 'shoes'];
 export const LABELS = { shirt: 'Shirts', pants: 'Pants', shoes: 'Shoes' };
@@ -21,7 +21,8 @@ export const state = {
   monday: Outfit.weekStart(new Date()),
   day: null,               // YYYY-MM-DD shown on the Week screen
   syncStatus: 'synced',
-  planError: null
+  planError: null,
+  suspects: new Map()      // item id -> the category it looks like instead
 };
 
 const listeners = new Set();
@@ -79,6 +80,20 @@ export function shiftWeek(weeks) {
 
 /* ---------------------- planning ---------------------- */
 
+/** What outfits may be made from. Pieces that look misfiled wait on the side
+    until someone says what they are, unless nothing else is left to wear. */
+function wearable() {
+  const ok = state.items.filter(i => !state.suspects.has(i.id));
+  const enough = c => ok.some(i => i.category === c && i.inRotation !== false);
+  return enough('shirt') && enough('pants') ? ok : state.items;
+}
+
+/** Is every piece still in the closet, and in the slot it belongs in? */
+function sound(o, items) {
+  const fits = c => items.some(i => i.id === o[c + 'Id'] && i.category === c);
+  return fits('shirt') && fits('pants') && (!o.shoesId || fits('shoes'));
+}
+
 function setOutfit(outfit) {
   const at = state.outfits.findIndex(o => o.date === outfit.date);
   if (at >= 0) state.outfits[at] = outfit; else state.outfits.push(outfit);
@@ -94,15 +109,16 @@ export function plan({ replace = false } = {}) {
   state.planError = null;
   if (!dates.length) return;
 
+  const items = wearable();
   const keep = {};
   for (const key of dates.map(Outfit.toKey)) {
     const o = outfitFor(key);
-    if (o && (isWorn(o) || o.locked || !replace)) keep[key] = o;
+    if (o && (isWorn(o) || (sound(o, items) && (o.locked || !replace)))) keep[key] = o;
   }
   if (Object.keys(keep).length === dates.length) return;
 
   const res = Outfit.generateWeek({
-    dates, items: state.items, outfits: wornOutfits(), settings: state.settings, locked: keep
+    dates, items, outfits: wornOutfits(), settings: state.settings, locked: keep
   });
   if (res.error) { state.planError = res.error; return; }
   res.days.filter(d => !keep[d.date]).forEach(setOutfit);
@@ -118,7 +134,7 @@ export function shuffleDay(key) {
   // outfit again. Pressing Shuffle should always visibly do something.
   for (let i = 0; i < 12; i++) {
     const res = Outfit.regenerateDay({
-      date: Outfit.fromKey(key), items: state.items, outfits: wornOutfits(),
+      date: Outfit.fromKey(key), items: wearable(), outfits: wornOutfits(),
       settings: state.settings, weekOutfits: weekKeys().map(outfitFor).filter(Boolean)
     });
     if (res.error || !res.days.length) return false;
@@ -132,7 +148,7 @@ export function shuffleDay(key) {
 }
 
 export const swapsFor = (key, category) => Outfit.rankSwaps({
-  category, outfit: outfitFor(key), items: state.items, outfits: wornOutfits(),
+  category, outfit: outfitFor(key), items: wearable(), outfits: wornOutfits(),
   settings: state.settings, weekOutfits: weekKeys().map(outfitFor).filter(Boolean)
 });
 
@@ -201,6 +217,34 @@ export function saveItem(item) {
   if (!before || matters(before) !== matters(saved)) plan({ replace: true });
   changed();
   return saved;
+}
+
+const TYPE = { shirt: 'Shirt', pants: 'Pants', shoes: 'Shoes' };
+export const nameFor = ({ brand, style, category, color }) =>
+  [(brand || '').trim(), style || TYPE[category], titleCase(Color.name(color))].filter(Boolean).join(' ');
+
+/** Settle what these pieces are. `typeOk` records that a person decided, so
+    the shape check never questions them again, on any device. */
+export function fileAs(ids, category) {
+  let moved = false;
+  for (const item of ids.map(byId).filter(Boolean)) {
+    const next = Object.assign({}, item, { category, typeOk: category });
+    if (item.category !== category) {
+      moved = true;
+      next.style = '';
+      next.name = nameFor(next);
+    }
+    state.suspects.delete(item.id);
+    putItem(next);
+  }
+  plan({ replace: moved });
+  changed();
+}
+
+export function setSuspects(suspects) {
+  state.suspects = suspects;
+  plan();
+  changed();
 }
 
 /** Save a change to how an item looks, leaving the plan alone. */

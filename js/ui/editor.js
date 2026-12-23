@@ -1,7 +1,7 @@
 /* editor.js: add a piece, or change one. */
-import { $, h, icon, toast, ask, titleCase } from './dom.js';
-import { state, CATEGORIES, LABELS, STYLES, byId, saveItem, removeItem, updatePhoto } from './state.js';
-import { picture, readPhoto, readColors, isCut } from './photo.js';
+import { $, h, icon, toast, ask } from './dom.js?v=3';
+import { state, CATEGORIES, LABELS, STYLES, byId, saveItem, removeItem, updatePhoto, nameFor } from './state.js?v=3';
+import { picture, readPhoto, readColors, isCut, cutUrl } from './photo.js?v=3';
 
 let queue = [], total = 0;
 let last = { category: 'shirt', brand: '' };   // people photograph shirts, then pants
@@ -27,6 +27,7 @@ export function openEditor({ id, file }) {
   };
   let hex = d.color, detected = null, typedColor = !!existing;
   let cutting = 0;            // which photo the running cutout belongs to
+  let chose = false;          // the user picked the category themselves
   let source = null, preCut = null;   // the full photo; a cutout it arrived with
   let savedId = null;         // set if the user saves before the cutout is done
 
@@ -79,17 +80,38 @@ export function openEditor({ id, file }) {
           existing ? h('button.text-button.danger', { type: 'button', onclick: remove }, 'Delete this piece') : null))));
   /* ---------- painting ---------- */
 
-  function paintPhoto() {
-    stage.replaceChildren(d.image ? picture(d) : h('span.edit-blank', {}, 'Reading photo'));
-    stage.classList.toggle('is-photo', !!d.image && !isCut(d));
+  let painting = 0;
+  async function paintPhoto() {
+    const turn = ++painting;
     cutToggle.hidden = !d.cut;
     cutToggle.textContent = d.cutOff ? 'Cut out' : 'Keep background';
+    // Keep the photo up until its cutout is drawn, rather than show a gap.
+    if (isCut(d) && stage.firstChild) await cutUrl(d).catch(() => {});
+    if (turn !== painting) return;
+    stage.replaceChildren(d.image ? picture(d) : h('span.edit-blank', {}, 'Reading photo'));
+    stage.classList.toggle('is-photo', !!d.image && !isCut(d));
+  }
+
+  function setCategory(c) {
+    d.category = c;
+    d.style = '';
+    paintCategory(); paintName(); recut();
+  }
+
+  /** Start from what the photo shows, not from whatever was added last. */
+  async function guessCategory() {
+    if (existing || chose || !d.cut || d.category === 'shoes') return;
+    const p = await Cutout.pantsLikelihood(d.cut).catch(() => 0.5);
+    const looks = p > 0.8 ? 'pants' : p < 0.05 ? 'shirt' : null;
+    if (chose || !looks || looks === d.category) return;
+    setCategory(looks);
+    status.textContent = `Looks like ${looks === 'pants' ? 'pants' : 'a shirt'}. Change it below if not.`;
   }
 
   function paintCategory() {
     category.replaceChildren(...CATEGORIES.map(c => h('button', {
       type: 'button', 'aria-pressed': String(d.category === c),
-      onclick: () => { if (d.category !== c) { d.category = c; d.style = ''; paintCategory(); paintName(); recut(); } }
+      onclick: () => { chose = true; if (d.category !== c) setCategory(c); }
     }, LABELS[c])));
     style.replaceChildren(...STYLES[d.category].map(s => h('button.chip', {
       type: 'button', 'aria-pressed': String(d.style === s),
@@ -97,8 +119,7 @@ export function openEditor({ id, file }) {
     }, s)));
   }
 
-  const TYPE = { shirt: 'Shirt', pants: 'Pants', shoes: 'Shoes' };
-  const compose = () => [(d.brand || '').trim(), d.style || TYPE[d.category], titleCase(Color.name(hex))].filter(Boolean).join(' ');
+  const compose = () => nameFor(Object.assign({}, d, { color: hex }));
   function paintName() { name.textContent = compose(); }
 
   function colorKnown() {
@@ -168,6 +189,7 @@ export function openEditor({ id, file }) {
       paintPhoto();
     }
 
+    await guessCategory();
     const palette = await readColors(photo.canvas, d.cut);
     if (turn !== cutting) return;
     if (!typedColor) setColor(palette[0], true);
@@ -197,7 +219,8 @@ export function openEditor({ id, file }) {
     const item = Object.assign({}, existing, {
       name: compose(), category: d.category, style: d.style || '', brand: (d.brand || '').trim(),
       color: hex, inRotation: d.inRotation !== false, image: d.image,
-      cut: d.cut || null, cutOff: !!d.cutOff, cutTried: !!d.cutTried
+      cut: d.cut || null, cutOff: !!d.cutOff, cutTried: !!d.cutTried,
+      typeOk: chose ? d.category : d.typeOk || null
     });
     const saved = saveItem(item);
     savedId = saved.id;

@@ -1,10 +1,11 @@
 /* closet.js: the wardrobe wall. */
-import { $, h, icon, plural } from './dom.js';
-import { state, CATEGORIES, LABELS, STYLES } from './state.js';
-import { picture, isCut } from './photo.js';
-import { openViewer } from './viewer.js';
-import { pickPhotos, addFiles } from './editor.js';
-import { cutoutBanner } from './batch.js';
+import { $, h, icon, plural } from './dom.js?v=3';
+import { state, CATEGORIES, LABELS, STYLES } from './state.js?v=3';
+import { picture, isCut } from './photo.js?v=3';
+import { openViewer } from './viewer.js?v=3';
+import { pickPhotos, addFiles } from './editor.js?v=3';
+import { cutoutBanner } from './batch.js?v=3';
+import { misfiledBanner } from './check.js?v=3';
 
 const view = { category: 'all', style: '', big: localStorage.getItem('workweek-closet-big') === '1' };
 
@@ -66,6 +67,7 @@ export function renderCloset() {
         type: 'button', 'aria-pressed': String(view.style === s),
         onclick: () => { view.style = view.style === s ? '' : s; renderCloset(); }
       }, s))) : null),
+    misfiledBanner() || '',
     cutoutBanner() || '',
     list.length ? grid : h('div.empty', {},
       h('h1', {}, 'Nothing here yet'),

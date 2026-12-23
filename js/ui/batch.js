@@ -1,9 +1,10 @@
 /* batch.js: cut out the clothes that were added before cutouts existed. */
-import { h, toast, plural } from './dom.js';
-import { state, changed, updatePhoto } from './state.js';
-import { cutExisting } from './photo.js';
+import { h, toast, plural } from './dom.js?v=3';
+import { state, changed, updatePhoto } from './state.js?v=3';
+import { cutExisting } from './photo.js?v=3';
 
 const job = { running: false, done: 0, total: 0, stop: false };
+export const isCutting = () => job.running;
 const KEY = 'workweek-hide-cutouts';
 const waiting = () => state.items.filter(i => i.image && !i.cut && !i.cutTried);
 

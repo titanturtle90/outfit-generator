@@ -1,7 +1,7 @@
 /* settings.js: sync, work days, rotation, backup. */
-import { $, h, toast, ask, plural } from './dom.js';
-import { state, saveSettings } from './state.js';
-import { becomeCloud, reload, markSigningIn } from './session.js';
+import { $, h, toast, ask, plural } from './dom.js?v=3';
+import { state, saveSettings } from './state.js?v=3';
+import { becomeCloud, reload, markSigningIn } from './session.js?v=3';
 
 export function renderSettings() {
   const root = $('#settings');

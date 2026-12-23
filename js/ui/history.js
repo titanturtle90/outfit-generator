@@ -1,8 +1,8 @@
 /* history.js: what you wore, and what is still waiting. */
-import { $, h, icon } from './dom.js';
-import { state, wornOutfits, piecesOf } from './state.js';
-import { picture, isCut } from './photo.js';
-import { openViewer } from './viewer.js';
+import { $, h, icon } from './dom.js?v=3';
+import { state, wornOutfits, piecesOf } from './state.js?v=3';
+import { picture, isCut } from './photo.js?v=3';
+import { openViewer } from './viewer.js?v=3';
 
 let limit = 20;
 

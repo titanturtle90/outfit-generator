@@ -205,6 +205,16 @@ progress::-webkit-progress-bar { background: #3a3a3e; }
 progress::-webkit-progress-value { background: var(--text); transition: width .3s; }
 progress::-moz-progress-bar { background: var(--text); }
 
+.misfiled { padding-right: 0; padding-left: 0; }
+.misfiled > * { margin-left: 18px; margin-right: 18px; }
+.misfiled-list { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin: 0; padding: 0 18px; }
+.misfiled-list::-webkit-scrollbar { display: none; }
+.misfiled-list li { flex: 0 0 156px; display: grid; gap: 8px; grid-template-rows: auto 1fr auto; font-size: 14px; font-weight: 500; }
+.misfiled-list .thumb { width: 100%; border-radius: 12px; overflow: hidden; background: radial-gradient(closest-side, #77787d, #5c5d62 30%, #333437 70%, var(--raised)); }
+.misfiled-list .chip { background: var(--raised-2); color: var(--text); padding: 0; flex: 1; min-height: 44px; }
+.misfiled-list div { display: flex; gap: 6px; }
+.misfiled > .pill { justify-self: start; }
+
 .empty { min-height: 60svh; display: grid; justify-items: start; align-content: center; gap: 10px; padding: 40px var(--gutter); max-width: 460px; margin: 0 auto; }
 .empty h1 { font-size: 32px; line-height: 1.1; }
 .empty p { color: var(--quiet); }

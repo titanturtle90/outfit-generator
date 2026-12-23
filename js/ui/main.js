@@ -1,12 +1,13 @@
 /* main.js: startup and moving between screens. */
-import { $, $$, h, icon, toast } from './dom.js';
-import { state, subscribe, changed, load, plan, goToUpcoming } from './state.js';
-import { initWeek, renderWeek } from './week.js';
-import { initCloset, renderCloset } from './closet.js';
-import { renderHistory } from './history.js';
-import { renderSettings } from './settings.js';
-import { becomeCloud, reload, wasSigningIn } from './session.js';
-import { pruneCutouts } from './photo.js';
+import { $, $$, h, icon, toast } from './dom.js?v=3';
+import { state, subscribe, changed, load, plan, goToUpcoming } from './state.js?v=3';
+import { initWeek, renderWeek } from './week.js?v=3';
+import { initCloset, renderCloset } from './closet.js?v=3';
+import { renderHistory } from './history.js?v=3';
+import { renderSettings } from './settings.js?v=3';
+import { becomeCloud, reload, wasSigningIn } from './session.js?v=3';
+import { pruneCutouts } from './photo.js?v=3';
+import { watchForMisfiled } from './check.js?v=3';
 
 const SCREENS = { week: renderWeek, closet: renderCloset, history: renderHistory, settings: renderSettings };
 const NAMES = { week: 'Week', closet: 'Closet', history: 'History', settings: 'Settings' };
@@ -40,6 +41,7 @@ async function start() {
   show();
   document.body.classList.add('is-ready');
   pruneCutouts(state.items);
+  watchForMisfiled();
 
   // Another device changed something. Fold it in, but don't re-plan the week
   // here, or two open devices would keep overruling each other.

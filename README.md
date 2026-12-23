@@ -52,6 +52,13 @@ To put it online, push this repo and turn on **GitHub Pages** (Settings → Page
 3. **History**: what you wore, and what is still waiting for a turn.
 4. **Settings**: sync, work days, rotation gaps, and backup.
 
+### Wrong category
+
+Pants saved as a shirt would be planned as one. Each piece's outline is checked
+once on the device, and anything that looks misfiled is left out of outfits and
+put to you: **Pants** or **Shirt**. The add form uses the same check to pick the
+category for you. It does not recognise shoes or shorts.
+
 ### Cutouts
 
 A small neural network (U-2-Net, 4.6 MB) runs on the device through ONNX Runtime
@@ -166,6 +173,12 @@ cross-user reads and writes, and access outside `/users`.
 Leave `js/firebase-config.js` blank and none of this exists: no sign-in UI, no
 network calls, and the Firebase SDK is never even downloaded.
 
+## Releasing a change
+
+Every script and stylesheet address ends in `?v=3`. Raise that number everywhere
+(`index.html` and the imports in `js/ui/`) with each release, or phones can mix
+cached old files with new ones for a few minutes.
+
 ## Tests
 
 The two engine modules are pure and covered by a dependency-free suite:
@@ -190,6 +203,7 @@ js/ui/main.js         startup and navigation
 js/ui/state.js        what the app knows and every rule for changing it
 js/ui/week.js         the stacked outfit and its swipeable rows
 js/ui/                closet, viewer, editor, history, settings, sync session
+js/ui/check.js        spots pieces filed in the wrong category
 js/cutout.js          background removal; cutout-worker.js runs the model
 js/color.js           color math, garment naming, extraction, harmony rules
 js/outfit.js          scoring, week generation, swap ranking (no DOM, no storage)

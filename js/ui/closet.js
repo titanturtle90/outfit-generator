@@ -1,12 +1,12 @@
 /* closet.js: the wardrobe wall. */
-import { $, h, icon, plural } from './dom.js?v=4';
-import { state, CATEGORIES, LABELS, STYLES, byId, renameItem, nameFor } from './state.js?v=4';
-import { picture, isCut } from './photo.js?v=4';
-import { openViewer } from './viewer.js?v=4';
-import { pickPhotos, addFiles } from './editor.js?v=4';
-import { editableName, isRenaming } from './rename.js?v=4';
-import { cutoutBanner } from './batch.js?v=4';
-import { misfiledBanner } from './check.js?v=4';
+import { $, h, icon, plural } from './dom.js?v=5';
+import { state, CATEGORIES, LABELS, STYLES, byId, renameItem, nameFor } from './state.js?v=5';
+import { picture, isCut } from './photo.js?v=5';
+import { openViewer } from './viewer.js?v=5';
+import { pickPhotos, addFiles } from './editor.js?v=5';
+import { editableName, isRenaming } from './rename.js?v=5';
+import { cutoutBanner } from './batch.js?v=5';
+import { misfiledBanner } from './check.js?v=5';
 
 const view = { category: 'all', style: '', big: localStorage.getItem('workweek-closet-big') === '1' };
 

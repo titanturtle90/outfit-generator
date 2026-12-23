@@ -1,13 +1,13 @@
 /* main.js: startup and moving between screens. */
-import { $, $$, h, icon, toast } from './dom.js?v=4';
-import { state, subscribe, changed, load, plan, goToUpcoming } from './state.js?v=4';
-import { initWeek, renderWeek } from './week.js?v=4';
-import { initCloset, renderCloset } from './closet.js?v=4';
-import { renderHistory } from './history.js?v=4';
-import { renderSettings } from './settings.js?v=4';
-import { becomeCloud, reload, wasSigningIn } from './session.js?v=4';
-import { pruneCutouts } from './photo.js?v=4';
-import { watchForMisfiled } from './check.js?v=4';
+import { $, $$, h, icon, toast } from './dom.js?v=5';
+import { state, subscribe, changed, load, plan, goToUpcoming } from './state.js?v=5';
+import { initWeek, renderWeek } from './week.js?v=5';
+import { initCloset, renderCloset } from './closet.js?v=5';
+import { renderHistory } from './history.js?v=5';
+import { renderSettings } from './settings.js?v=5';
+import { becomeCloud, reload, wasSigningIn } from './session.js?v=5';
+import { pruneCutouts } from './photo.js?v=5';
+import { watchForMisfiled } from './check.js?v=5';
 
 const SCREENS = { week: renderWeek, closet: renderCloset, history: renderHistory, settings: renderSettings };
 const NAMES = { week: 'Week', closet: 'Closet', history: 'History', settings: 'Settings' };

@@ -1,7 +1,7 @@
 /* =============================================================
    photo.js: getting photos in, and getting them on screen.
    ============================================================= */
-import { h } from './dom.js?v=4';
+import { h } from './dom.js?v=5';
 
 /* ---------------------- coming in ---------------------- */
 
@@ -67,6 +67,46 @@ export async function cutExisting(item) {
   return Cutout.make(img, img.naturalWidth, img.naturalHeight, item.category);
 }
 
+/* ---------------------- wrinkles ---------------------- */
+
+let presser = null, pressId = 0, pressIdle;
+const pressing = new Map();
+
+/** Runs js/smooth.js off the main thread, so scrolling stays smooth too. */
+function press(job, canvas, category) {
+  clearTimeout(pressIdle);
+  if (!presser) {
+    presser = new Worker('js/smooth.js?v=5');
+    presser.onmessage = e => {
+      pressing.get(e.data.id).resolve(e.data.result);
+      pressing.delete(e.data.id);
+      if (!pressing.size) pressIdle = setTimeout(() => { presser.terminate(); presser = null; }, 15000);
+    };
+    presser.onerror = () => {
+      pressing.forEach(p => p.reject(new Error('Smoothing stopped.')));
+      pressing.clear();
+      presser.terminate();
+      presser = null;
+    };
+  }
+  const { width, height } = canvas;
+  const { data } = canvas.getContext('2d').getImageData(0, 0, width, height);
+  return new Promise((resolve, reject) => {
+    const id = ++pressId;
+    pressing.set(id, { resolve, reject });
+    presser.postMessage({ id, job, category, image: { data, width, height } }, [data.buffer]);
+  });
+}
+
+export const canSmooth = item => isCut(item) && item.category !== 'shoes';
+
+/** Is this plain cloth? On a pattern, smoothing would fade the pattern. */
+export async function isPlain(item) {
+  const img = await Cutout.loadImage(photoUrl(item));
+  const canvas = await Cutout.paint(img, img.naturalWidth, img.naturalHeight, item.cut, 700);
+  return (await press('look', canvas, item.category)).plain;
+}
+
 /* ---------------------- going out ---------------------- */
 
 export const isCut = item => !!(item.cut && item.cut.box && !item.cutOff && item.image);
@@ -89,7 +129,9 @@ function cutKey(item) {
   let hash = 5381;
   const s = item.cut.mask + item.cut.box.join();
   for (let i = 0; i < s.length; i++) hash = ((hash << 5) + hash + s.charCodeAt(i)) | 0;
-  return `${item.id || 'draft'}-${item.image.size}-${(hash >>> 0).toString(36)}`;
+  // The number is the smoothing recipe's version: raise it to redo saved ones.
+  const pressed = item.smooth && item.category !== 'shoes' ? `-${item.category}1` : '';
+  return `${item.id || 'draft'}-${item.image.size}-${(hash >>> 0).toString(36)}${pressed}`;
 }
 
 const cuts = new Map();     // key -> Promise<url>
@@ -112,6 +154,10 @@ export function cutUrl(item) {
       const painted = queue.then(async () => {
         const img = await Cutout.loadImage(photoUrl(item));
         const canvas = await Cutout.paint(img, img.naturalWidth, img.naturalHeight, item.cut);
+        if (item.smooth && item.category !== 'shoes') {
+          const done = await press('apply', canvas, item.category);
+          canvas.getContext('2d').putImageData(new ImageData(done.data, done.width, done.height), 0, 0);
+        }
         return toBlob(canvas, 'image/png');
       });
       queue = painted.catch(() => {});
@@ -131,7 +177,9 @@ export function cutUrl(item) {
 export async function pruneCutouts(items) {
   const cache = await openCache();
   if (!cache) return;
-  const live = new Set(items.filter(i => i.cut && i.image).map(i => cachePath(cutKey(i))));
+  // Keep the wrinkled one as well, so switching back and forth is instant.
+  const live = new Set(items.filter(i => i.cut && i.image)
+    .flatMap(i => [i, Object.assign({}, i, { smooth: false })]).map(i => cachePath(cutKey(i))));
   for (const req of await cache.keys()) if (!live.has(req.url)) cache.delete(req);
 }
 
@@ -148,6 +196,8 @@ export function picture(item, { original = false } = {}) {
   const img = h('img.pic.pic-cut', { alt, draggable: false });
   const now = ready.get(cutKey(item));
   if (now) { img.src = now; return img; }
+  const wrinkled = item.smooth && ready.get(cutKey(Object.assign({}, item, { smooth: false })));
+  if (wrinkled) img.src = wrinkled;     // something to look at meanwhile
   cutUrl(item).then(url => { img.src = url; }, () => {
     img.className = 'pic pic-photo';
     img.src = photoUrl(item);

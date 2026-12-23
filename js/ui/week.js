@@ -6,16 +6,16 @@
    piece sits in the middle with the best matches fanned out on both
    sides: whichever way you swipe, the next one is a good one.
    ============================================================= */
-import { $, h, icon, toast, ago } from './dom.js?v=4';
+import { $, h, icon, toast, ago } from './dom.js?v=5';
 import {
   state, CATEGORIES, byId, outfitFor, weekKeys, isWorn, changed,
   shiftWeek, goToUpcoming, shuffleDay, shuffleWeek, swapsFor, swapPiece, togglePin, markWorn, undoWorn
-} from './state.js?v=4';
-import { picture, isCut } from './photo.js?v=4';
-import { openViewer } from './viewer.js?v=4';
-import { pickPhotos } from './editor.js?v=4';
-import { cutoutBanner } from './batch.js?v=4';
-import { misfiledBanner } from './check.js?v=4';
+} from './state.js?v=5';
+import { picture, isCut } from './photo.js?v=5';
+import { openViewer } from './viewer.js?v=5';
+import { pickPhotos } from './editor.js?v=5';
+import { cutoutBanner } from './batch.js?v=5';
+import { misfiledBanner } from './check.js?v=5';
 
 const wide = matchMedia('(min-width: 900px)');
 const NOUN = { shirt: 'shirt', pants: 'pants', shoes: 'shoes' };
@@ -83,7 +83,7 @@ function signature(key) {
   if (!o) return 'none';
   return JSON.stringify([o.shirtId, o.pantsId, o.shoesId, o.status, !!o.locked,
     state.items.map(i => [i.id, i.name, i.inRotation !== false, state.suspects.has(i.id), i.category, isCut(i), i.image && i.image.size,
-      isCut(i) && i.cut.box]),
+      isCut(i) && i.cut.box, !!i.smooth]),
     weekKeys().map(k => { const w = outfitFor(k); return w && [w.shirtId, w.pantsId]; })]);
 }
 

@@ -1,7 +1,8 @@
 /* settings.js: sync, work days, rotation, backup. */
-import { $, h, toast, ask, plural } from './dom.js?v=4';
-import { state, saveSettings } from './state.js?v=4';
-import { becomeCloud, reload, markSigningIn } from './session.js?v=4';
+import { $, h, toast, ask, plural } from './dom.js?v=5';
+import { state, saveSettings } from './state.js?v=5';
+import { smoothAll, unsmoothAll } from './batch.js?v=5';
+import { becomeCloud, reload, markSigningIn } from './session.js?v=5';
 
 export function renderSettings() {
   const root = $('#settings');
@@ -22,6 +23,9 @@ export function renderSettings() {
       section('Rotation', 'How long clothes rest. A small closet relaxes these on its own.',
         number('Days before a piece comes back', 'minGapDays', 90),
         number('Days before the same shirt and pants meet again', 'pairGapDays', 365)),
+      section('Wrinkles', 'Smooths cut-out shirts and pants in plain colors. Your photos are not changed.', h('div.button-row', {},
+        h('button.pill.pill-quiet', { type: 'button', onclick: () => { location.hash = '#closet'; smoothAll({ again: true }); } }, 'Smooth all'),
+        h('button.pill.pill-quiet', { type: 'button', onclick: unsmoothAll }, 'Put wrinkles back'))),
       section('Backup', 'One file with your photos and history in it.', h('div.button-row', {},
         h('button.pill.pill-quiet', { type: 'button', onclick: exportAll }, 'Save a backup'),
         h('button.pill.pill-quiet', { type: 'button', onclick: () => file.click() }, 'Restore a backup'))),

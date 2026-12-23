@@ -6,7 +6,7 @@
    background. With sync on, a save only "finishes" once the server
    has it, so waiting for that would freeze the app when offline.
    ============================================================= */
-import { toast, titleCase } from './dom.js?v=4';
+import { toast, titleCase } from './dom.js?v=5';
 
 export const CATEGORIES = ['shirt', 'pants', 'shoes'];
 export const LABELS = { shirt: 'Shirts', pants: 'Pants', shoes: 'Shoes' };

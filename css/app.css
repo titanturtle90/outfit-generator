@@ -244,7 +244,8 @@ dialog::backdrop { background: rgba(0, 0, 0, .7); }
 .viewer-close { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top, 0px) + 14px); right: 14px; background: rgba(42, 42, 45, .8) !important; }
 .viewer-info { padding: 18px var(--gutter) calc(var(--safe-b) + 22px); display: grid; gap: 18px; }
 .viewer-info h2 { font-size: 26px; line-height: 1.15; margin-bottom: 4px; }
-.viewer-actions { display: flex; gap: 8px; }
+.viewer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.viewer-actions .pill:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .viewer-actions .pill { flex: 1 1 auto; padding: 0 14px; }
 
 .editor form { min-height: 100%; }
@@ -359,7 +360,7 @@ input[type=text]:focus, input[type=number]:focus { outline: 2px solid var(--text
   .viewer[open] { grid-template: none / minmax(0, 1fr) 360px; }
   .viewer-stage { padding: 40px; }
   .viewer-info { align-content: end; padding: 40px; }
-  .viewer-actions { flex-direction: column; }
+  .viewer-actions { grid-template-columns: 1fr; }
   .viewer-actions .pill { flex: none; }
 
   .editor { width: 1000px; max-width: calc(100% - 60px); height: min(820px, calc(100% - 60px)); margin: auto; border-radius: 26px; }

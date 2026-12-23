@@ -1,9 +1,9 @@
 /* viewer.js: one garment, as large as the screen allows. */
-import { h, icon, ago, plural } from './dom.js?v=4';
-import { byId, updatePhoto, saveItem, renameItem, changed } from './state.js?v=4';
-import { picture, isCut } from './photo.js?v=4';
-import { openEditor } from './editor.js?v=4';
-import { editableName } from './rename.js?v=4';
+import { h, icon, ago, plural } from './dom.js?v=5';
+import { byId, updatePhoto, saveItem, renameItem, changed } from './state.js?v=5';
+import { picture, isCut, canSmooth } from './photo.js?v=5';
+import { openEditor } from './editor.js?v=5';
+import { editableName } from './rename.js?v=5';
 
 export function openViewer(id, from) {
   const item = () => byId(id);
@@ -30,6 +30,9 @@ export function openViewer(id, from) {
         it.cut && it.image ? h('button.pill.pill-quiet', { type: 'button', onclick: () => {
           updatePhoto(id, { cutOff: !it.cutOff }); paint();
         } }, it.cutOff ? 'Show cutout' : 'Show photo') : null,
+        canSmooth(it) ? h('button.pill.pill-quiet', { type: 'button', onclick: () => {
+          updatePhoto(id, { smooth: !it.smooth }); paint();
+        } }, it.smooth ? 'Show wrinkles' : 'Smooth wrinkles') : null,
         h('button.pill.pill-quiet', { type: 'button', onclick: () => {
           saveItem(Object.assign({}, it, { inRotation: it.inRotation === false })); paint();
         } }, it.inRotation === false ? 'Put back in rotation' : 'Bench'),

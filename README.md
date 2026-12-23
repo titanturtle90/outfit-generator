@@ -53,6 +53,15 @@ To put it online, push this repo and turn on **GitHub Pages** (Settings → Page
 3. **History**: what you wore, and what is still waiting for a turn.
 4. **Settings**: sync, work days, rotation gaps, and backup.
 
+### Wrinkles
+
+On plain cloth a wrinkle is only light and shadow, so `js/smooth.js` works out how
+light the cloth would be lying flat and moves each area most of the way there.
+Weave, seams, collars, buttons and logos stay. Pieces that look patterned are
+skipped, because there light and dark are the garment; faint checks can slip
+through and fade, so any piece can be switched back. Only the choice is stored
+and synced: every device draws the result from the untouched photo.
+
 ### Wrong category
 
 Pants saved as a shirt would be planned as one. Each piece's outline is checked
@@ -176,7 +185,7 @@ network calls, and the Firebase SDK is never even downloaded.
 
 ## Releasing a change
 
-Every script and stylesheet address ends in `?v=4`. Raise that number everywhere
+Every script and stylesheet address ends in `?v=5`. Raise that number everywhere
 (`index.html` and the imports in `js/ui/`) with each release, or phones can mix
 cached old files with new ones for a few minutes.
 
@@ -207,6 +216,7 @@ js/ui/                closet, viewer, editor, history, settings, sync session
 js/ui/rename.js       the tap-to-edit name
 js/ui/check.js        spots pieces filed in the wrong category
 js/cutout.js          background removal; cutout-worker.js runs the model
+js/smooth.js          wrinkle smoothing; also runs as its own worker
 js/color.js           color math, garment naming, extraction, harmony rules
 js/outfit.js          scoring, week generation, swap ranking (no DOM, no storage)
 js/db.js              local IndexedDB store

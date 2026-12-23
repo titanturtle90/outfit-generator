@@ -1,8 +1,8 @@
 /* editor.js: add a piece, or change one. */
-import { $, h, icon, toast, ask } from './dom.js?v=4';
-import { state, CATEGORIES, LABELS, STYLES, byId, saveItem, removeItem, updatePhoto, nameFor } from './state.js?v=4';
-import { picture, readPhoto, readColors, isCut, cutUrl } from './photo.js?v=4';
-import { editableName } from './rename.js?v=4';
+import { $, h, icon, toast, ask } from './dom.js?v=5';
+import { state, CATEGORIES, LABELS, STYLES, byId, saveItem, removeItem, updatePhoto, nameFor } from './state.js?v=5';
+import { picture, readPhoto, readColors, isCut, cutUrl } from './photo.js?v=5';
+import { editableName } from './rename.js?v=5';
 
 let queue = [], total = 0;
 let last = { category: 'shirt', brand: '' };   // people photograph shirts, then pants
@@ -172,7 +172,7 @@ export function openEditor({ id, file }) {
       return;
     }
     if (turn !== cutting) return;
-    Object.assign(d, { image: photo.blob, cut: photo.cut, cutOff: false, cutTried: false });
+    Object.assign(d, { image: photo.blob, cut: photo.cut, cutOff: false, cutTried: false, smooth: null });
     source = photo.canvas; preCut = photo.cut;
     paintPhoto();
 
@@ -225,6 +225,7 @@ export function openEditor({ id, file }) {
       name: compose(), customName: d.customName || '', category: d.category, style: d.style || '', brand: (d.brand || '').trim(),
       color: hex, inRotation: d.inRotation !== false, image: d.image,
       cut: d.cut || null, cutOff: !!d.cutOff, cutTried: !!d.cutTried,
+      smooth: d.smooth === undefined ? null : d.smooth,
       typeOk: chose ? d.category : d.typeOk || null
     });
     const saved = saveItem(item);

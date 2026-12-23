@@ -1,5 +1,5 @@
 /* rename.js: a name you tap to type over. */
-import { h, icon } from './dom.js?v=4';
+import { h, icon } from './dom.js?v=5';
 
 export const isRenaming = root => {
   const el = document.activeElement;

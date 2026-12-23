@@ -32,8 +32,9 @@ To put it online, push this repo and turn on **GitHub Pages** (Settings → Page
 
 1. **Closet**: tap **Add clothes** and pick one or many photos; they queue up
    one after another. Each piece is cut out of its background, and its color is
-   read from what is left. There is no name field: the name is written from the
-   brand, style and color, so "Uniqlo Polo Navy".
+   read from what is left. The name writes itself from the brand,
+   style and color, so "Uniqlo Polo Navy". Tap any name, in the closet or full
+   screen, to type your own; clear it to get the automatic one back.
 
    The color is a text box. Type over it when it is wrong: names ("navy"), the
    words people use for them ("maroon", "off-white"), a modifier ("dark olive")
@@ -175,7 +176,7 @@ network calls, and the Firebase SDK is never even downloaded.
 
 ## Releasing a change
 
-Every script and stylesheet address ends in `?v=3`. Raise that number everywhere
+Every script and stylesheet address ends in `?v=4`. Raise that number everywhere
 (`index.html` and the imports in `js/ui/`) with each release, or phones can mix
 cached old files with new ones for a few minutes.
 
@@ -203,6 +204,7 @@ js/ui/main.js         startup and navigation
 js/ui/state.js        what the app knows and every rule for changing it
 js/ui/week.js         the stacked outfit and its swipeable rows
 js/ui/                closet, viewer, editor, history, settings, sync session
+js/ui/rename.js       the tap-to-edit name
 js/ui/check.js        spots pieces filed in the wrong category
 js/cutout.js          background removal; cutout-worker.js runs the model
 js/color.js           color math, garment naming, extraction, harmony rules

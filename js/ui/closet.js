@@ -1,13 +1,19 @@
 /* closet.js: the wardrobe wall. */
-import { $, h, icon, plural } from './dom.js?v=3';
-import { state, CATEGORIES, LABELS, STYLES } from './state.js?v=3';
-import { picture, isCut } from './photo.js?v=3';
-import { openViewer } from './viewer.js?v=3';
-import { pickPhotos, addFiles } from './editor.js?v=3';
-import { cutoutBanner } from './batch.js?v=3';
-import { misfiledBanner } from './check.js?v=3';
+import { $, h, icon, plural } from './dom.js?v=4';
+import { state, CATEGORIES, LABELS, STYLES, byId, renameItem, nameFor } from './state.js?v=4';
+import { picture, isCut } from './photo.js?v=4';
+import { openViewer } from './viewer.js?v=4';
+import { pickPhotos, addFiles } from './editor.js?v=4';
+import { editableName, isRenaming } from './rename.js?v=4';
+import { cutoutBanner } from './batch.js?v=4';
+import { misfiledBanner } from './check.js?v=4';
 
 const view = { category: 'all', style: '', big: localStorage.getItem('workweek-closet-big') === '1' };
+
+// A renamed piece keeps its spot until you change category, so the wall doesn't
+// reshuffle while you work through it.
+const heldPlace = new Map();
+const sortName = item => heldPlace.get(item.id) || item.name;
 
 export function initCloset() {
   const root = $('#closet');
@@ -22,6 +28,8 @@ export function initCloset() {
 
 export function renderCloset() {
   const root = $('#closet');
+  // A sync arriving mid-word must not take the text box away.
+  if (isRenaming(root)) return;
   const inCategory = state.items.filter(i => view.category === 'all' || i.category === view.category);
   const styles = view.category === 'all' ? [] : STYLES[view.category].filter(s => inCategory.some(i => i.style === s));
   if (view.style && !styles.includes(view.style)) view.style = '';
@@ -30,20 +38,28 @@ export function renderCloset() {
   const list = inCategory
     .filter(i => !view.style || i.style === view.style)
     .sort((a, b) => (a.inRotation === false) - (b.inRotation === false) ||
-      order(a) - order(b) || a.name.localeCompare(b.name));
+      order(a) - order(b) || sortName(a).localeCompare(sortName(b)));
 
   const word = (value, label) => h('button.word', {
     type: 'button', 'aria-pressed': String(view.category === value),
-    onclick: () => { view.category = value; view.style = ''; renderCloset(); window.scrollTo({ top: 0 }); }
+    onclick: () => { view.category = value; view.style = ''; heldPlace.clear(); renderCloset(); window.scrollTo({ top: 0 }); }
   }, label);
 
   const grid = h('div.wall', { class: view.big ? 'is-big' : '' }, list.map(item => {
-    const tile = h('button.tile', {
-      type: 'button', class: [isCut(item) ? '' : 'is-photo', item.inRotation === false ? 'is-benched' : ''].join(' '),
-      onclick: () => openViewer(item.id, tile.querySelector('.pic'))
+    const pic = h('button.tile-pic', { type: 'button', 'aria-label': `View ${item.name}`,
+      onclick: () => openViewer(item.id, pic.querySelector('.pic')) }, picture(item));
+    let shown = item.name;
+    const tile = h('div.tile', {
+      class: [isCut(item) ? '' : 'is-photo', item.inRotation === false ? 'is-benched' : ''].join(' ')
     },
-    h('span.tile-pic', {}, picture(item)),
-    h('span.tile-name', {}, item.name),
+    pic,
+    h('span.tile-name', {}, editableName({ get: () => shown, save: text => {
+      shown = text || nameFor(Object.assign({}, byId(item.id) || item, { customName: '' }));
+      if (!heldPlace.has(item.id)) heldPlace.set(item.id, item.name);
+      // Saving repaints the wall. Wait out the tap that ended this edit, which
+      // may well be on the next name.
+      setTimeout(() => renameItem(item.id, text), 350);
+    } })),
     item.inRotation === false ? h('span.quiet', {}, 'Benched') : null);
     return tile;
   }));

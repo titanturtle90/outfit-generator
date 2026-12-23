@@ -1,6 +1,6 @@
 /* session.js: which closet this browser is looking at, local or synced. */
-import { toast, ask } from './dom.js?v=3';
-import { load, plan, changed, goToUpcoming, weekKeys, state } from './state.js?v=3';
+import { toast, ask } from './dom.js?v=4';
+import { load, plan, changed, goToUpcoming, weekKeys, state } from './state.js?v=4';
 
 const FLAG = 'workweek-signing-in';
 export const markSigningIn = on => {

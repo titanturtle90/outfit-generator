@@ -6,11 +6,11 @@
    pants is checked once. Doubtful ones are kept out of outfits and
    put to the user; nothing is ever moved without being asked.
    ============================================================= */
-import { h, plural } from './dom.js?v=3';
-import { state, subscribe, fileAs, setSuspects } from './state.js?v=3';
-import { picture, isCut, cutExisting } from './photo.js?v=3';
-import { openViewer } from './viewer.js?v=3';
-import { isCutting } from './batch.js?v=3';
+import { h, plural } from './dom.js?v=4';
+import { state, subscribe, fileAs, setSuspects } from './state.js?v=4';
+import { picture, isCut, cutExisting } from './photo.js?v=4';
+import { openViewer } from './viewer.js?v=4';
+import { isCutting } from './batch.js?v=4';
 
 const STORE = 'workweek-shapes';
 let scores = {};             // "id-photo size" -> 0 (top) to 1 (pants)

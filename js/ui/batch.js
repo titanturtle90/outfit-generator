@@ -1,7 +1,7 @@
 /* batch.js: cut out the clothes that were added before cutouts existed. */
-import { h, toast, plural } from './dom.js?v=3';
-import { state, changed, updatePhoto } from './state.js?v=3';
-import { cutExisting } from './photo.js?v=3';
+import { h, toast, plural } from './dom.js?v=4';
+import { state, changed, updatePhoto } from './state.js?v=4';
+import { cutExisting } from './photo.js?v=4';
 
 const job = { running: false, done: 0, total: 0, stop: false };
 export const isCutting = () => job.running;

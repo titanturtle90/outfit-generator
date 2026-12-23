@@ -6,16 +6,16 @@
    piece sits in the middle with the best matches fanned out on both
    sides: whichever way you swipe, the next one is a good one.
    ============================================================= */
-import { $, h, icon, toast, ago } from './dom.js?v=3';
+import { $, h, icon, toast, ago } from './dom.js?v=4';
 import {
   state, CATEGORIES, byId, outfitFor, weekKeys, isWorn, changed,
   shiftWeek, goToUpcoming, shuffleDay, shuffleWeek, swapsFor, swapPiece, togglePin, markWorn, undoWorn
-} from './state.js?v=3';
-import { picture, isCut } from './photo.js?v=3';
-import { openViewer } from './viewer.js?v=3';
-import { pickPhotos } from './editor.js?v=3';
-import { cutoutBanner } from './batch.js?v=3';
-import { misfiledBanner } from './check.js?v=3';
+} from './state.js?v=4';
+import { picture, isCut } from './photo.js?v=4';
+import { openViewer } from './viewer.js?v=4';
+import { pickPhotos } from './editor.js?v=4';
+import { cutoutBanner } from './batch.js?v=4';
+import { misfiledBanner } from './check.js?v=4';
 
 const wide = matchMedia('(min-width: 900px)');
 const NOUN = { shirt: 'shirt', pants: 'pants', shoes: 'shoes' };

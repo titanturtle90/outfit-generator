@@ -185,8 +185,17 @@ main { padding-bottom: calc(var(--tabs) + var(--safe-b) + 28px); opacity: 0; tra
 
 .wall { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 2px; padding-top: 8px; }
 .wall.is-big { grid-template-columns: 1fr; gap: 30px; }
-.tile { display: block; text-align: left; min-width: 0; font-size: 14px; }
-.tile-pic { display: block; aspect-ratio: 3 / 4; background: var(--light); padding: 7%; margin-bottom: 8px; transition: transform .3s var(--ease); }
+.tile { display: block; min-width: 0; font-size: 14px; }
+/* A name you can tap to change. The text box sits exactly where the words were. */
+.name { display: block; }
+.name-button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; text-align: left; font: inherit; letter-spacing: inherit; }
+.name-button span { min-width: 0; overflow-wrap: anywhere; }
+.name-button .icon { width: 16px; height: 16px; color: var(--dim); }
+h2 .name-button .icon { width: 20px; height: 20px; }
+input.name-input[type=text] { min-height: 44px; padding: 0 10px; border-radius: 10px; font-size: max(16px, 1em); font-weight: inherit; letter-spacing: inherit; }
+input.name-input[type=text]:focus { border-radius: 10px; }
+
+.tile-pic { width: 100%; display: block; aspect-ratio: 3 / 4; background: var(--light); padding: 7%; transition: transform .3s var(--ease); }
 .is-big .tile-pic { aspect-ratio: 1 / 1.12; }
 .tile.is-photo .tile-pic { padding: 0; }
 .tile-name, .tile > .quiet { display: block; padding: 0 12px; }

@@ -6,7 +6,7 @@
    background. With sync on, a save only "finishes" once the server
    has it, so waiting for that would freeze the app when offline.
    ============================================================= */
-import { toast, titleCase } from './dom.js?v=3';
+import { toast, titleCase } from './dom.js?v=4';
 
 export const CATEGORIES = ['shirt', 'pants', 'shoes'];
 export const LABELS = { shirt: 'Shirts', pants: 'Pants', shoes: 'Shoes' };
@@ -220,8 +220,18 @@ export function saveItem(item) {
 }
 
 const TYPE = { shirt: 'Shirt', pants: 'Pants', shoes: 'Shoes' };
-export const nameFor = ({ brand, style, category, color }) =>
+/** The user's own name for a piece if they gave one, else brand, style, color. */
+export const nameFor = ({ customName, brand, style, category, color }) => customName ||
   [(brand || '').trim(), style || TYPE[category], titleCase(Color.name(color))].filter(Boolean).join(' ');
+
+/** Name an item, or with '' go back to the automatic name. The caller repaints. */
+export function renameItem(id, text) {
+  const item = byId(id);
+  if (!item) return;
+  const automatic = nameFor(Object.assign({}, item, { customName: '' }));
+  const customName = text === automatic ? '' : text;
+  putItem(Object.assign({}, item, { customName, name: customName || automatic }));
+}
 
 /** Settle what these pieces are. `typeOk` records that a person decided, so
     the shape check never questions them again, on any device. */

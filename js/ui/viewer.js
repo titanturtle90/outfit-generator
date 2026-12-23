@@ -1,8 +1,9 @@
 /* viewer.js: one garment, as large as the screen allows. */
-import { h, icon, ago, plural } from './dom.js?v=3';
-import { byId, updatePhoto, saveItem } from './state.js?v=3';
-import { picture, isCut } from './photo.js?v=3';
-import { openEditor } from './editor.js?v=3';
+import { h, icon, ago, plural } from './dom.js?v=4';
+import { byId, updatePhoto, saveItem, renameItem, changed } from './state.js?v=4';
+import { picture, isCut } from './photo.js?v=4';
+import { openEditor } from './editor.js?v=4';
+import { editableName } from './rename.js?v=4';
 
 export function openViewer(id, from) {
   const item = () => byId(id);
@@ -23,7 +24,7 @@ export function openViewer(id, from) {
     ].filter(Boolean).join(', ');
     info.replaceChildren(
       h('div', {},
-        h('h2', {}, it.name),
+        h('h2', {}, editableName({ get: () => item().name, save: text => { renameItem(id, text); changed(); } })),
         h('p.quiet', {}, facts + (it.inRotation === false ? '. Benched, so it stays out of outfits' : '') + '.')),
       h('div.viewer-actions', {},
         it.cut && it.image ? h('button.pill.pill-quiet', { type: 'button', onclick: () => {

@@ -34,6 +34,7 @@ const ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   one: '<rect x="5" y="4.5" width="14" height="15" rx="1.5"/>',
   two: '<rect x="4" y="4.5" width="7" height="15" rx="1.5"/><rect x="13" y="4.5" width="7" height="15" rx="1.5"/>',
+  pencil: '<path d="m4.5 19.5 1-4L16 5l3 3L8.5 18.5l-4 1Z"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>'
 };
 

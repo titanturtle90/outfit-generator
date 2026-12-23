@@ -1,7 +1,8 @@
 /* editor.js: add a piece, or change one. */
-import { $, h, icon, toast, ask } from './dom.js?v=3';
-import { state, CATEGORIES, LABELS, STYLES, byId, saveItem, removeItem, updatePhoto, nameFor } from './state.js?v=3';
-import { picture, readPhoto, readColors, isCut, cutUrl } from './photo.js?v=3';
+import { $, h, icon, toast, ask } from './dom.js?v=4';
+import { state, CATEGORIES, LABELS, STYLES, byId, saveItem, removeItem, updatePhoto, nameFor } from './state.js?v=4';
+import { picture, readPhoto, readColors, isCut, cutUrl } from './photo.js?v=4';
+import { editableName } from './rename.js?v=4';
 
 let queue = [], total = 0;
 let last = { category: 'shirt', brand: '' };   // people photograph shirts, then pants
@@ -56,7 +57,12 @@ export function openEditor({ id, file }) {
   const swatches = h('div.swatches');
 
   const rotation = h('input', { type: 'checkbox', checked: d.inRotation !== false, onchange: () => { d.inRotation = rotation.checked; } });
-  const name = h('h2.edit-name');
+  const compose = () => nameFor(Object.assign({}, d, { color: hex }));
+  const title = editableName({ get: () => compose(), save: text => {
+    d.customName = '';
+    if (text !== compose()) d.customName = text;
+  } });
+  const name = h('h2.edit-name', {}, title);
 
   const dlg = h('dialog.editor', { 'aria-label': existing ? 'Edit piece' : 'Add a piece' },
     h('form', { method: 'dialog', onsubmit: e => { e.preventDefault(); submit(); } },
@@ -119,8 +125,7 @@ export function openEditor({ id, file }) {
     }, s)));
   }
 
-  const compose = () => nameFor(Object.assign({}, d, { color: hex }));
-  function paintName() { name.textContent = compose(); }
+  function paintName() { title.refresh(); }
 
   function colorKnown() {
     const typed = color.value.trim().toLowerCase();
@@ -217,7 +222,7 @@ export function openEditor({ id, file }) {
       return toast(color.value.trim() ? 'Pick a color I know, like navy or khaki.' : 'Add a color so I can match it.');
     }
     const item = Object.assign({}, existing, {
-      name: compose(), category: d.category, style: d.style || '', brand: (d.brand || '').trim(),
+      name: compose(), customName: d.customName || '', category: d.category, style: d.style || '', brand: (d.brand || '').trim(),
       color: hex, inRotation: d.inRotation !== false, image: d.image,
       cut: d.cut || null, cutOff: !!d.cutOff, cutTried: !!d.cutTried,
       typeOk: chose ? d.category : d.typeOk || null
